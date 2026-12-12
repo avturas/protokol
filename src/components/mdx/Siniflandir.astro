@@ -1,0 +1,6 @@
+---
+// MDX'te <Siniflandir ... /> yazıldığında bu sarmalayıcı devreye girer ve adayı
+// yalnızca ekrana girdiğinde yükler (client:visible).
+import Ada from '../ada/Siniflandir';
+---
+<Ada {...Astro.props} client:visible />

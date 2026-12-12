@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import Ust from '../components/Ust.astro';
+import Alt from '../components/Alt.astro';
+
+interface Props {
+  baslik: string;
+  aciklama?: string;
+}
+const { baslik, aciklama = "Parti görevlileri için ücretsiz, interaktif protokol eğitimi. Avturas Protokol." } = Astro.props;
+const tamBaslik = baslik.includes('Avturas') ? baslik : `${baslik} · Avturas Protokol`;
+const kanonik = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tamBaslik}</title>
+    <meta name="description" content={aciklama} />
+    <link rel="canonical" href={kanonik} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0f1a" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={tamBaslik} />
+    <meta property="og:description" content={aciklama} />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="atla" href="#icerik">İçeriğe atla</a>
+    <Ust />
+    <main id="icerik">
+      <slot />
+    </main>
+    <Alt />
+  </body>
+</html>

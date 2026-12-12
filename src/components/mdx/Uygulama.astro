@@ -1,0 +1,14 @@
+---
+/** "Uygulama" bölüm başlığı; içine etkileşimli bileşen(ler) konur. */
+interface Props { baslik?: string }
+const { baslik = 'Uygulama' } = Astro.props;
+---
+<section class="uygulama" aria-label={baslik}>
+  <p class="eyebrow">{baslik}</p>
+  <slot />
+</section>
+
+<style>
+  .uygulama { margin: 36px 0 12px; }
+  .uygulama > .eyebrow { margin: 0; }
+</style>

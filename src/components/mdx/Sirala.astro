@@ -1,0 +1,6 @@
+---
+// MDX'te <Sirala ... /> yazıldığında bu sarmalayıcı devreye girer ve adayı
+// yalnızca ekrana girdiğinde yükler (client:visible).
+import Ada from '../ada/Sirala';
+---
+<Ada {...Astro.props} client:visible />

@@ -1,0 +1,40 @@
+---
+/**
+ * Modül sayfasının üstündeki genel ilerleme çubuğu. React yüklemez; küçük bir
+ * betikle localStorage'dan okur. Sayfa açıldığında modülü "başlandı" işaretler.
+ */
+interface Props { kurs: string; anahtarlar: string[]; mevcut: string }
+const { kurs, anahtarlar, mevcut } = Astro.props;
+---
+<div class="genel-ilerleme" data-kurs={kurs} data-anahtarlar={anahtarlar.join(',')} data-mevcut={mevcut}>
+  <div class="gi-satir">
+    <span class="gi-metin">Genel ilerleme: <strong class="gi-sayi">0</strong> / {anahtarlar.length} modül tamamlandı</span>
+  </div>
+  <div class="cubuk" role="progressbar" aria-label="Genel ilerleme" aria-valuemin="0" aria-valuemax={anahtarlar.length} aria-valuenow="0">
+    <span style="width:0%"></span>
+  </div>
+</div>
+
+<script>
+  import { oku, baslandiIsaretle, DEGISIM_OLAYI } from '../lib/depo';
+  const el = document.querySelector<HTMLElement>('.genel-ilerleme');
+  if (el) {
+    const anahtarlar = (el.dataset.anahtarlar ?? '').split(',').filter(Boolean);
+    if (el.dataset.mevcut) baslandiIsaretle(el.dataset.mevcut);
+    const guncelle = () => {
+      const v = oku();
+      const n = anahtarlar.filter((a) => v.moduller[a]?.tamamlandi).length;
+      el.querySelector('.gi-sayi')!.textContent = String(n);
+      const c = el.querySelector<HTMLElement>('.cubuk')!;
+      c.setAttribute('aria-valuenow', String(n));
+      c.querySelector<HTMLElement>('span')!.style.width = `${anahtarlar.length ? (n / anahtarlar.length) * 100 : 0}%`;
+    };
+    guncelle();
+    window.addEventListener(DEGISIM_OLAYI, guncelle);
+  }
+</script>
+
+<style>
+  .genel-ilerleme { display: grid; gap: 6px; }
+  .gi-metin { font-size: 14px; color: var(--soluk); }
+</style>

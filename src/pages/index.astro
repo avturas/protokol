@@ -1,0 +1,74 @@
+---
+import Taban from '../layouts/Taban.astro';
+import ProtokolMasasi from '../components/sahne/ProtokolMasasi.astro';
+import ModulListesi from '../components/ModulListesi.astro';
+import { kurslariGetir, modulleriGetir, modulUrl } from '../lib/kurslar';
+
+const kurslar = await kurslariGetir();
+const ana = kurslar.find((k) => k.data.oneCikan) ?? kurslar[0];
+const moduller = await modulleriGetir(ana.id);
+const ilk = moduller[0];
+const digerleri = kurslar.filter((k) => k.id !== ana.id);
+const toplamDk = moduller.reduce((t, m) => t + m.data.sure, 0);
+---
+<Taban baslik={ana.data.baslik} aciklama={ana.data.aciklama}>
+  <section class="kahraman">
+    <div class="wrap kahraman-ic">
+      <div class="yazi">
+        <span class="eyebrow">{ana.data.altBaslik}</span>
+        <h1>{ana.data.baslik}</h1>
+        <p class="giris">{ana.data.aciklama}</p>
+        <div class="satir dugmeler">
+          <a class="btn btn-ana" href={modulUrl(ilk)}>Baştan başla</a>
+          <a class="btn btn-ikincil" href={`/${ana.id}/sinav/`}>Biliyorum, sınava geç</a>
+        </div>
+        <p class="not">{moduller.length} modül · yaklaşık {Math.round(toplamDk / 5) * 5} dakika · üyelik yok, ilerlemeniz bu tarayıcıda kalır</p>
+      </div>
+      <div class="gorsel">
+        <ProtokolMasasi />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="moduller" aria-labelledby="moduller-baslik">
+    <h2 id="moduller-baslik" class="gizli">Modüller</h2>
+    <ModulListesi moduller={moduller} />
+  </section>
+
+  <section class="wrap sinav-cagri">
+    <div class="kart cagri">
+      <div>
+        <h2>Final sınavı ve Katılım Belgesi</h2>
+        <p>Tüm seviyelerden rastgele 20 soru. 16 doğru ile geçer, adınıza bir Katılım Belgesi (PDF) indirirsiniz. Modülleri bitirmeden de girebilirsiniz.</p>
+      </div>
+      <a class="btn btn-ana" href={`/${ana.id}/sinav/`}>Sınava git</a>
+    </div>
+  </section>
+
+  {digerleri.length > 0 && (
+    <section class="wrap" aria-labelledby="diger-baslik">
+      <h2 id="diger-baslik">Diğer kurslar</h2>
+      <ul class="diger">
+        {digerleri.map((k) => <li><a href={`/${k.id}/`}>{k.data.baslik}</a> · {k.data.altBaslik}</li>)}
+      </ul>
+    </section>
+  )}
+</Taban>
+
+<style>
+  .kahraman { padding: 40px 0 24px; }
+  .kahraman-ic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+  h1 { font-size: clamp(34px, 4.6vw, 50px); text-wrap: balance; margin: 16px 0 14px; letter-spacing: -0.01em; }
+  .giris { font-size: 18px; color: var(--soluk); margin: 0 0 24px; }
+  .dugmeler .btn { padding: 12px 24px; font-size: 16px; }
+  .not { font-size: 14px; color: var(--soluk-2); margin-top: 16px; }
+  @media (max-width: 860px) {
+    .kahraman { padding-top: 24px; }
+    .kahraman-ic { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .gorsel { order: -1; }
+  }
+  .sinav-cagri { margin-top: 24px; }
+  .cagri { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; }
+  .cagri h2 { margin: 0 0 6px; font-size: 22px; }
+  .cagri p { margin: 0; color: var(--soluk); max-width: 620px; }
+</style>

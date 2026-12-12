@@ -1,0 +1,30 @@
+---
+import Taban from '../../layouts/Taban.astro';
+import ModulListesi from '../../components/ModulListesi.astro';
+import { kurslariGetir, modulleriGetir, modulUrl } from '../../lib/kurslar';
+
+export async function getStaticPaths() {
+  const kurslar = await kurslariGetir();
+  return kurslar.map((kurs) => ({ params: { kurs: kurs.id }, props: { kurs } }));
+}
+const { kurs } = Astro.props;
+const moduller = await modulleriGetir(kurs.id);
+---
+<Taban baslik={kurs.data.baslik} aciklama={kurs.data.aciklama}>
+  <div class="wrap kurs">
+    <span class="eyebrow">{kurs.data.altBaslik}</span>
+    <h1>{kurs.data.baslik}</h1>
+    <p class="giris">{kurs.data.aciklama}</p>
+    <div class="satir">
+      {moduller[0] && <a class="btn btn-ana" href={modulUrl(moduller[0])}>Baştan başla</a>}
+      <a class="btn btn-ikincil" href={`/${kurs.id}/sinav/`}>Sınava geç</a>
+    </div>
+    <ModulListesi moduller={moduller} />
+  </div>
+</Taban>
+
+<style>
+  .kurs { padding-top: 32px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); margin: 14px 0 10px; }
+  .giris { color: var(--soluk); font-size: 18px; max-width: 680px; }
+</style>

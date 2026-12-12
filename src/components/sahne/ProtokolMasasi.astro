@@ -1,0 +1,93 @@
+---
+/**
+ * Ana sayfa görseli: önden (izleyici gözünden) görülen protokol masası.
+ * Koltuk numaraları izleyicinin solundan sağına 4 · 2 · 1 · 3 · 5.
+ * Türk Bayrağı onur tarafında, yani oturanların sağında = izleyicinin solunda.
+ */
+import { bayrak } from '../../lib/bayrak';
+import { protokolSirasi } from '../../lib/oturma';
+
+const sira = protokolSirasi(5); // [4,2,1,3,5]
+const xler = [236, 352, 468, 584, 700];
+const b = bayrak(66, 64, 96);
+---
+<figure class="masa-sahne">
+  <svg viewBox="0 0 800 440" role="img" aria-labelledby="masa-baslik masa-aciklama">
+    <title id="masa-baslik">Önden görülen protokol masası</title>
+    <desc id="masa-aciklama">
+      Beş kişilik protokol masası izleyici gözünden çizilmiştir. Soldan sağa koltuk numaraları
+      4, 2, 1, 3 ve 5'tir; en kıdemli kişi (1) ortadadır. Türk Bayrağı masanın izleyiciye göre
+      solunda, yani oturanların sağındaki onur tarafındadır.
+    </desc>
+
+    <!-- zemin / sahne -->
+    <rect class="perde" x="0" y="0" width="800" height="440" rx="18" />
+    <rect class="sahne" x="0" y="356" width="800" height="84" />
+
+    <!-- bayrak direği ve bayrak -->
+    <rect class="direk" x="60" y="52" width="6" height="304" rx="3" />
+    <circle class="direk" cx="63" cy="50" r="7" />
+    <rect class="direk" x="44" y="350" width="38" height="8" rx="3" />
+    <g aria-hidden="true">
+      <rect x="66" y="64" width={b.genislik} height={b.yukseklik} fill="#e30a17" />
+      <circle cx={b.dis.cx} cy={b.dis.cy} r={b.dis.r} fill="#fff" />
+      <circle cx={b.ic.cx} cy={b.ic.cy} r={b.ic.r} fill="#e30a17" />
+      <polygon points={b.yildiz} fill="#fff" />
+    </g>
+
+    <!-- kişiler -->
+    {xler.map((x, i) => (
+      <g class={sira[i] === 1 ? 'kisi bir' : 'kisi'} aria-hidden="true">
+        <circle cx={x} cy={186} r={24} />
+        <path d={`M${x - 46} 262 Q${x - 46} 222 ${x - 20} 216 L${x + 20} 216 Q${x + 46} 222 ${x + 46} 262 Z`} />
+      </g>
+    ))}
+
+    <!-- masa -->
+    <rect class="masa-ust" x="168" y="252" width="600" height="14" rx="4" />
+    <rect class="masa-on" x="176" y="266" width="584" height="90" />
+
+    <!-- isimlikler -->
+    {xler.map((x, i) => (
+      <g aria-hidden="true">
+        <path class={sira[i] === 1 ? 'isimlik bir' : 'isimlik'} d={`M${x - 34} 252 L${x - 28} 222 L${x + 28} 222 L${x + 34} 252 Z`} />
+        <text class={sira[i] === 1 ? 'no bir' : 'no'} x={x} y={246} text-anchor="middle">{sira[i]}</text>
+      </g>
+    ))}
+
+    <!-- etiketler -->
+    <text class="etiket" x="118" y="196" text-anchor="middle">Onur tarafı</text>
+    <text class="etiket ince" x="118" y="214" text-anchor="middle">(oturanların</text>
+    <text class="etiket ince" x="118" y="230" text-anchor="middle">sağı)</text>
+    <text class="izleyici" x="468" y="406" text-anchor="middle">▲  İzleyici burada  ▲</text>
+  </svg>
+</figure>
+
+<style>
+  .masa-sahne { margin: 0; }
+  svg { display: block; width: 100%; height: auto; }
+  .perde { fill: #e9e7df; }
+  .sahne { fill: #dcd9cf; }
+  .direk { fill: #8a8f9c; }
+  .kisi { fill: #3a3d55; }
+  .kisi.bir { fill: #1a1a2e; }
+  .masa-ust { fill: #1a1a2e; }
+  .masa-on { fill: #24263d; }
+  .isimlik { fill: #ffffff; stroke: #c7c7d6; stroke-width: 1.5; }
+  .isimlik.bir { fill: #eff6ff; stroke: #3b82f6; stroke-width: 2.5; }
+  .no { font: 800 22px var(--font); fill: #1a1a2e; }
+  .no.bir { fill: #1d4ed8; }
+  .etiket { font: 700 15px var(--font); fill: #1a1a2e; }
+  .etiket.ince { font-weight: 500; font-size: 13px; fill: #4b5563; }
+  .izleyici { font: 700 15px var(--font); fill: #4b5563; letter-spacing: .06em; }
+  @media (prefers-color-scheme: dark) {
+    .perde { fill: #1a1b30; }
+    .sahne { fill: #23243d; }
+    .kisi { fill: #6b6f8f; }
+    .kisi.bir { fill: #a5b4fc; }
+    .masa-ust { fill: #0b0c16; }
+    .masa-on { fill: #12132a; }
+    .etiket { fill: #e5e7eb; }
+    .etiket.ince, .izleyici { fill: #b6bccb; }
+  }
+</style>

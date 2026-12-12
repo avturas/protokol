@@ -1,0 +1,114 @@
+---
+no: 9
+baslik: Araç, yürüyüş, kapı ve asansör
+seviye: orta
+sure: 12
+ozet: Makam aracında ve kendi aracınızda kim nereye oturur, yürürken kim nerede durur, kapıda ve asansörde kim önce geçer?
+dayanak: []
+dayanakNotu: >-
+  Bu modüldeki kurallar yerleşik protokol uygulamasıdır. Seçim döneminde makam aracı
+  kullanımına ilişkin yasak için 15. modüle bakın.
+quiz:
+  - soru: Şoförlü makam aracında en kıdemli kişi nereye oturur?
+    secenekler:
+      - Ön sağ
+      - Arka sol
+      - Arka sağ
+      - Arka orta
+    dogru: 2
+    aciklama: >-
+      Şoförlü araçta sıra: arka sağ 1, arka sol 2, ön sağ 3. Kıdemli kişi kendi kapısından,
+      yani kaldırım tarafındaki arka sağ kapıdan biner.
+  - soru: >-
+      Kendi aracınızı siz kullanıyorsunuz ve milletvekilini havalimanından alıyorsunuz.
+      Milletvekili nereye oturur?
+    secenekler:
+      - Ön sağ
+      - Arka sağ
+      - Arka sol
+      - Nereye isterse, fark etmez
+    dogru: 0
+    aciklama: >-
+      Aracı sahibi kullanıyorsa ön koltuk onur yeridir. Ön koltuğu boş bırakıp konuğu
+      arkaya oturtmak, aracı taksi gibi göstermek olur.
+  - soru: Üç kişi yan yana yürürken en kıdemli kişi nerede yürür?
+    secenekler:
+      - En sağda
+      - Ortada
+      - En solda
+      - Önde, tek başına
+    dogru: 1
+    aciklama: >-
+      İki kişide kıdemli sağda yürür; üç kişide ortada. Ortanın üstünlüğü ilkesi burada da
+      geçerlidir.
+  - soru: >-
+      Kıdemli konuğunuzu daha önce hiç gelmediği bir binada toplantı salonuna
+      götürüyorsunuz. Nasıl yürürsünüz?
+    secenekler:
+      - Konuğun arkasından, yolu tarif ederek
+      - Konuğun solunda, hep yan yana
+      - Konuğu yalnız bırakıp salonda beklerek
+      - Yol göstermek için önden, ama sık sık ona dönerek
+    dogru: 3
+    aciklama: >-
+      Kural kıdemlinin önce geçmesidir; ama bilmediği bir mekânda ev sahibi yol göstermek
+      için önden yürür. Kapılarda kenara çekilip konuğa yol verir.
+---
+
+<Ders baslik="Şoförlü makam aracı">
+Şoförlü bir araçta sıra şöyledir:
+
+1. **Arka sağ:** en kıdemli kişi.
+2. **Arka sol:** ikinci kişi.
+3. **Ön sağ:** üçüncü kişi, genellikle yaver, özel kalem ya da koruma.
+
+- Kıdemli kişi **kendi kapısından**, yani kaldırım tarafındaki arka sağ kapıdan biner.
+- İkinci kişi **aracın arkasından dolaşıp** sol kapıdan biner. Kıdemlinin önünden geçmez, onu içeride kaydırmaz.
+- Araç kıdemli kişinin kapısı kaldırıma ya da karşılama noktasına gelecek biçimde yanaşır.
+</Ders>
+
+<Ders baslik="Aracı sahibi kullanıyorsa">
+Aracı **sahibi ya da ev sahibi kullanıyorsa** kural değişir: **ön koltuk onur yeridir.**
+
+- Konuğu ön sağa oturtun. Ön koltuğu boş bırakıp konuğu arkaya oturtmak, aracı taksi gibi göstermek olur ve saygısızlık sayılır.
+- Konuk birden fazlaysa en kıdemlisi öne, diğerleri arkaya oturur.
+- Konuğun kapısını açın, oturduktan sonra kapatın.
+</Ders>
+
+<Ders baslik="Yürüyüş ve kortej">
+- **İki kişi yürürken** kıdemli kişi **sağda** yürür.
+- **Üç kişi yürürken** kıdemli kişi **ortada** yürür; ikinci kişi onun sağında.
+- Kalabalık bir grupta kıdemli kişi grubun önünde ya da ortasında olur; kimse onun önüne geçip yolu kesmez.
+- **Kortejde** araç sırası protokol sırasıyla aynıdır. Öncü araç varsa en önde, makam aracı onun ardından gelir.
+</Ders>
+
+<Ders baslik="Kapı ve asansör">
+- Kapı **kıdemli kişiye açılır** ve önce o geçer. Kapıyı tutan kenara çekilir.
+- **Bilmediği bir mekânda** ev sahibi yol göstermek için önden yürür; kapılarda kenara çekilip konuğa yol verir.
+- **Asansörde** genel uygulamada kıdemli kişi önce biner. Kapıyı tutan kişi en son biner, düğmelere o basar. Kalabalık bir asansörde kapıya en yakın olan önce iner; kıdemli için kapıyı tutar.
+- Asansörde telefonla konuşulmaz; kısa bir selam yeterlidir.
+
+<Cekince>Asansör ve kapıdaki ayrıntılar kurumdan kuruma değişebilir; kıdemli kişinin akışını kolaylaştırmak esastır.</Cekince>
+</Ders>
+
+<SikHata>
+Konuğu kendi aracınızla alıp onu arka koltuğa oturtmak. Siz kullanıyorsanız onur yeri ön koltuktur. Ters hata da yaygındır: şoförlü makam aracında kıdemli kişinin ön sağa oturtulması.
+</SikHata>
+
+<Uygulama>
+<AracKoltugu
+  senaryolar={[
+    { soru: "Şoförlü makam aracında Genel Başkan nereye oturur?", surucu: "Şoför", dogru: "arka-sag", aciklama: "Şoförlü araçta en kıdemli kişi arka sağa oturur ve kaldırım tarafındaki kendi kapısından biner." },
+    { soru: "Aracı siz kullanıyorsunuz ve milletvekilini havalimanından alıyorsunuz. Milletvekili nereye oturur?", surucu: "Siz", dogru: "on-sag", aciklama: "Aracı sahibi kullanıyorsa ön koltuk onur yeridir. Konuğu arkaya oturtmak aracı taksi gibi gösterir." },
+    { soru: "Şoförlü araçta milletvekili arka sağa oturdu. İl başkanı nereye oturur?", surucu: "Şoför", dogru: "arka-sol", dolu: [{ koltuk: "arka-sag", ad: "Milletvekili" }], aciklama: "İkinci kişi arka sola oturur ve aracın arkasından dolaşıp sol kapıdan biner." },
+    { soru: "Şoförlü araçta Genel Başkan Yardımcısı ve il başkanı arkada. Özel kalem müdürü nereye oturur?", surucu: "Şoför", dogru: "on-sag", dolu: [{ koltuk: "arka-sag", ad: "GBY" }, { koltuk: "arka-sol", ad: "İl Bşk." }], aciklama: "Şoförlü araçta üçüncü kişi ön sağa oturur." }
+  ]}
+/>
+</Uygulama>
+
+<Ozet>
+- Şoförlü araç: arka sağ 1, arka sol 2, ön sağ 3. İkinci kişi arkadan dolaşıp sol kapıdan biner.
+- Aracı sahibi kullanıyorsa ön koltuk onur yeridir.
+- Yürürken iki kişide kıdemli sağda, üç kişide ortada. Kortej protokol sırasıyla.
+- Kapı kıdemliye açılır, önce o geçer; bilmediği yerde ev sahibi önden yol gösterir.
+</Ozet>

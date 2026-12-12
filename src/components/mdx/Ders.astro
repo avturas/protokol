@@ -1,0 +1,20 @@
+---
+/** Kısa ders kartı. Kullanım: <Ders baslik="…"> metin </Ders> */
+interface Props { baslik: string }
+const { baslik } = Astro.props;
+---
+<section class="ders kart">
+  <h2>{baslik}</h2>
+  <slot />
+</section>
+
+<style>
+  .ders { padding: 20px 22px; margin: 18px 0; }
+  .ders h2 { margin: 0 0 10px; font-size: 21px; }
+  .ders :global(p) { margin: 0 0 10px; }
+  .ders :global(p:last-child), .ders :global(ul:last-child) { margin-bottom: 0; }
+  .ders :global(ul), .ders :global(ol) { padding-left: 22px; margin: 0 0 10px; }
+  .ders :global(li) { margin-bottom: 4px; }
+  .ders :global(strong) { color: var(--baslik); }
+  @media (max-width: 480px) { .ders { padding: 16px; } }
+</style>

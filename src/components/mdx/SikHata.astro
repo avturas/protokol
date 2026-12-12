@@ -1,0 +1,16 @@
+---
+/** "Sık yapılan hata" kutusu. Kullanım: <SikHata> metin </SikHata> */
+interface Props { baslik?: string }
+const { baslik = 'Sık yapılan hata' } = Astro.props;
+---
+<aside class="kutu hata" aria-label={baslik}>
+  <p class="kutu-baslik"><span aria-hidden="true">⚠</span> {baslik}</p>
+  <slot />
+</aside>
+
+<style>
+  .kutu { border-radius: var(--r-buyuk); padding: 16px 18px; margin: 18px 0; border: 1px solid; }
+  .hata { background: var(--uyari-zemin); border-color: var(--uyari-cizgi); }
+  .kutu-baslik { margin: 0 0 6px; font-weight: 800; color: var(--uyari); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .kutu :global(p:last-child) { margin-bottom: 0; }
+</style>

@@ -1,0 +1,27 @@
+---
+import { SON_GUNCELLEME } from '../data/mevzuat';
+---
+<footer class="alt">
+  <div class="wrap">
+    <p class="uyari-not">
+      Bu eğitim genel bilgilendirme amaçlıdır; kesin uygulama için ilgili mevzuat, düzenleyen
+      makamın programı ve parti tüzüğü esastır. Son güncelleme: {SON_GUNCELLEME}.
+    </p>
+    <p>
+      <a href="https://avturas.com">Avturas</a> · politika ve uluslararası ilişkiler üzerine araştırma, proje ve içerik ·
+      <a href="mailto:me@avturas.com">me@avturas.com</a>
+    </p>
+    <p class="kucuk">
+      İlerlemeniz yalnızca bu tarayıcıda saklanır; hiçbir kişisel veri toplanmaz veya gönderilmez.
+      İçerik <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr" rel="license">CC BY-NC-SA 4.0</a>,
+      kod MIT lisanslıdır. <a href="https://github.com/avturas/protokol">Kaynak kodu</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .alt { border-top: 1px solid var(--cizgi); background: var(--zemin-2); margin-top: 64px; padding: 28px 0 36px; font-size: 14px; color: var(--soluk); }
+  .alt p { margin: 0 0 10px; }
+  .uyari-not { color: var(--metin); font-weight: 500; }
+  .kucuk { font-size: 13px; }
+</style>

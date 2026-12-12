@@ -1,0 +1,11 @@
+# Kurs bilgileri. Bu klasördeki "moduller" klasörü kursun modüllerini içerir.
+baslik: "Protokol: A'dan Z'ye"
+altBaslik: Parti görevlileri için protokol eğitimi
+aciklama: >-
+  Yeni üyeden il yöneticisine, danışmandan basın sorumlusuna kadar parti içinde
+  görev alan herkes için; sıralama, oturma düzeni, hitap, bayrak, tören ve kriz
+  anlarını uygulamalarla öğreten ücretsiz bir eğitim.
+oneCikan: true
+sira: 1
+sinavSoruSayisi: 20
+belgeBaslik: "Protokol: A'dan Z'ye — Katılım Belgesi"

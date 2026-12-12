@@ -1,0 +1,16 @@
+---
+/** Modül sonu özet kutusu. İçine madde listesi yazılır. */
+interface Props { baslik?: string }
+const { baslik = 'Özetle' } = Astro.props;
+---
+<aside class="ozet" aria-label={baslik}>
+  <p class="ozet-baslik">{baslik}</p>
+  <slot />
+</aside>
+
+<style>
+  .ozet { border-radius: var(--r-buyuk); padding: 16px 20px; margin: 24px 0; background: var(--mavi-zemin); border: 1px solid var(--mavi-cizgi); }
+  .ozet-baslik { margin: 0 0 6px; font-weight: 800; color: var(--mavi); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .ozet :global(ul) { margin: 0; padding-left: 20px; }
+  .ozet :global(li) { margin-bottom: 4px; }
+</style>

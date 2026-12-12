@@ -1,0 +1,30 @@
+---
+import { mevzuatBul, MEVZUAT_ANA } from '../data/mevzuat';
+interface Props { anahtarlar: string[]; not?: string }
+const { anahtarlar, not } = Astro.props;
+const liste = anahtarlar.map((a) => ({ anahtar: a, ...mevzuatBul(a) }));
+---
+<section class="dayanak" aria-labelledby="dayanak-baslik">
+  <h2 id="dayanak-baslik">Dayanak</h2>
+  {liste.length > 0 && (
+    <ul>
+      {liste.map((m) => (
+        <li>
+          {m.url
+            ? <a href={m.url} rel="noopener">{m.ad}</a>
+            : <>{m.ad} <span class="soluk">(<a href={MEVZUAT_ANA} rel="noopener">mevzuat.gov.tr</a>'de arayın)</span></>}
+          {m.not && <span class="soluk"> · {m.not}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+  {not && <p class="soluk">{not}</p>}
+</section>
+
+<style>
+  .dayanak { margin: 32px 0; padding-top: 8px; border-top: 1px solid var(--cizgi); }
+  .dayanak h2 { font-size: 20px; margin: 16px 0 8px; }
+  ul { padding-left: 20px; margin: 0 0 8px; }
+  li { margin-bottom: 6px; }
+  .soluk { color: var(--soluk); font-size: 15px; }
+</style>

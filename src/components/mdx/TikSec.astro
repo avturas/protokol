@@ -1,0 +1,6 @@
+---
+// MDX'te <TikSec ... /> yazıldığında bu sarmalayıcı devreye girer ve adayı
+// yalnızca ekrana girdiğinde yükler (client:visible).
+import Ada from '../ada/TikSec';
+---
+<Ada {...Astro.props} client:visible />

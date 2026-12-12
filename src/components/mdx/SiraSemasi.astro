@@ -1,0 +1,28 @@
+---
+/**
+ * JS'siz, statik oturma şeması. Kullanım: <SiraSemasi kisi={5} />
+ * Numaralar öndegelim sırasıdır; şema izleyici gözünden çizilir.
+ */
+import { protokolSirasi } from '../../lib/oturma';
+interface Props { kisi: number; baslik?: string }
+const { kisi, baslik } = Astro.props;
+const sira = protokolSirasi(kisi);
+---
+<figure class="sema">
+  <div class="koltuklar" role="img" aria-label={`${kisi} kişilik tek sıralı düzen, izleyicinin solundan sağına: ${sira.join(', ')}`}>
+    {sira.map((n) => <span class:list={['k', { bir: n === 1 }]}>{n}</span>)}
+  </div>
+  <div class="tabla" aria-hidden="true"></div>
+  <figcaption>{baslik ?? `${kisi} kişi`} · izleyici burada ▲</figcaption>
+</figure>
+
+<style>
+  .sema { margin: 14px 0; max-width: 420px; }
+  .koltuklar { display: flex; gap: 6px; justify-content: center; }
+  .k { flex: 1 1 0; max-width: 56px; height: 44px; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+       border: 2px solid var(--cizgi-koyu); border-radius: 10px 10px 4px 4px; background: var(--kart); color: var(--baslik); }
+  .k.bir { border-color: var(--mavi-acik); background: var(--mavi-zemin); }
+  .tabla { height: 14px; background: #1a1a2e; border-radius: 3px; margin-top: 4px; }
+  figcaption { text-align: center; font-size: 13px; color: var(--soluk); margin-top: 6px; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .tabla { background: #2c2d45; } }
+</style>

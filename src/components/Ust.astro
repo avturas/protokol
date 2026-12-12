@@ -1,0 +1,55 @@
+---
+const yol = Astro.url.pathname;
+const linkler = [
+  { href: '/#moduller', ad: 'Modüller' },
+  { href: '/protokol/sinav/', ad: 'Sınav' },
+  { href: '/protokol/kaynaklar/', ad: 'Kaynaklar' },
+];
+---
+<header class="ust">
+  <nav class="ust-nav" aria-label="Ana menü">
+    <a class="marka" href="/" aria-label="Avturas Protokol ana sayfa">
+      <img src="/avturas_logo.svg" alt="" width="40" height="28" />
+      <span><strong>Avturas</strong> <span class="marka-alt">Protokol</span></span>
+    </a>
+    <ul>
+      {linkler.map((l) => (
+        <li><a href={l.href} aria-current={yol === l.href ? 'page' : undefined}>{l.ad}</a></li>
+      ))}
+      <li><a class="geri" href="https://avturas.com" rel="noopener">avturas.com <span aria-hidden="true">↗</span></a></li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .ust {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--zemin) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--cizgi);
+  }
+  .ust-nav {
+    max-width: 1080px; margin: 0 auto; padding: 6px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .marka {
+    display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--baslik);
+    min-height: 44px; font-size: 17px;
+  }
+  .marka img { height: 28px; width: auto; }
+  .marka-alt { color: var(--soluk); font-weight: 500; }
+  ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 4px; margin: 0; padding: 0; }
+  ul a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+    color: var(--soluk); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 6px;
+  }
+  ul a:hover, ul a[aria-current='page'] { color: var(--baslik); }
+  .geri { color: var(--mavi) !important; }
+  @media (prefers-color-scheme: dark) { .marka img { filter: invert(1); } }
+  @media (max-width: 520px) {
+    .ust-nav { padding: 4px 12px; gap: 0; }
+    ul { width: 100%; justify-content: space-between; }
+    ul a { padding: 0 6px; font-size: 14px; }
+  }
+</style>

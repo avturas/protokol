@@ -1,0 +1,6 @@
+---
+// MDX'te <Eslestir ... /> yazıldığında bu sarmalayıcı devreye girer ve adayı
+// yalnızca ekrana girdiğinde yükler (client:visible).
+import Ada from '../ada/Eslestir';
+---
+<Ada {...Astro.props} client:visible />

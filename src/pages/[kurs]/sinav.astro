@@ -1,0 +1,46 @@
+---
+import Taban from '../../layouts/Taban.astro';
+import FinalSinav from '../../components/ada/FinalSinav';
+import { kurslariGetir, modulleriGetir, soruHavuzu } from '../../lib/kurslar';
+
+export async function getStaticPaths() {
+  const kurslar = await kurslariGetir();
+  return kurslar.map((kurs) => ({ params: { kurs: kurs.id }, props: { kurs } }));
+}
+const { kurs } = Astro.props;
+const moduller = (await modulleriGetir(kurs.id)).filter((m) => !m.data.taslak);
+const havuz = soruHavuzu(moduller);
+---
+<Taban baslik={`Final sınavı · ${kurs.data.baslik}`} aciklama={`${kurs.data.baslik} final sınavı ve Katılım Belgesi.`}>
+  <div class="metin-wrap sinav-sayfa">
+    <nav class="kirinti" aria-label="Konum">
+      <a href="/">Ana sayfa</a> <span aria-hidden="true">/</span> <a href={`/${kurs.id}/`}>{kurs.data.baslik}</a>
+    </nav>
+    <h1>Final sınavı</h1>
+    <p class="giris">
+      {havuz.length} soruluk havuzdan, bütün seviyelerden dengeli olarak {Math.min(kurs.data.sinavSoruSayisi, havuz.length)} soru gelir.
+      Geçenler adlarına bir Katılım Belgesi (PDF) indirebilir.
+    </p>
+    <FinalSinav
+      client:load
+      kurs={kurs.id}
+      belgeBaslik={kurs.data.belgeBaslik}
+      havuz={havuz}
+      adet={kurs.data.sinavSoruSayisi}
+      modulSayisi={moduller.length}
+    />
+    <p class="not">
+      Katılım Belgesi, çevrimiçi eğitimin tamamlandığını gösterir; resmî bir yeterlilik belgesi değildir.
+      Site bir sunucuya bağlı olmadığından belgeler bir sistemde kayıtlı değildir.
+    </p>
+  </div>
+</Taban>
+
+<style>
+  .sinav-sayfa { padding-top: 20px; }
+  .kirinti { font-size: 14px; color: var(--soluk); }
+  .kirinti a { color: var(--soluk); display: inline-block; padding: 10px 0; }
+  h1 { font-size: clamp(28px, 5vw, 40px); margin: 12px 0 8px; }
+  .giris { color: var(--soluk); font-size: 17px; }
+  .not { font-size: 13px; color: var(--soluk); }
+</style>

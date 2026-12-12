@@ -1,0 +1,56 @@
+---
+import Taban from '../../layouts/Taban.astro';
+import { MEVZUAT, MEVZUAT_ANA } from '../../data/mevzuat';
+import { kurslariGetir, modulleriGetir, modulUrl } from '../../lib/kurslar';
+
+export async function getStaticPaths() {
+  const kurslar = await kurslariGetir();
+  return kurslar.map((kurs) => ({ params: { kurs: kurs.id }, props: { kurs } }));
+}
+const { kurs } = Astro.props;
+const moduller = (await modulleriGetir(kurs.id)).filter((m) => !m.data.taslak);
+const liste = Object.entries(MEVZUAT).map(([anahtar, m]) => ({
+  ...m,
+  moduller: moduller.filter((x) => x.data.dayanak.includes(anahtar)),
+}));
+---
+<Taban baslik={`Kaynaklar · ${kurs.data.baslik}`}>
+  <div class="metin-wrap kaynaklar">
+    <h1>Kaynaklar ve dayanak</h1>
+    <p class="giris">
+      Bu eğitimde başvurulan mevzuat aşağıdadır. Linkler Mevzuat Bilgi Sistemi'ne (mevzuat.gov.tr)
+      gider. Mevzuat değişebilir; kesin uygulama için güncel metni, düzenleyen makamın programını ve
+      parti tüzüğünüzü esas alın.
+    </p>
+    <ul class="liste">
+      {liste.map((m) => (
+        <li class="kart">
+          <p class="ad">
+            {m.url ? <a href={m.url} rel="noopener">{m.ad}</a> : m.ad}
+          </p>
+          {m.not && <p class="soluk">{m.not}</p>}
+          {!m.url && <p class="soluk"><a href={MEVZUAT_ANA} rel="noopener">mevzuat.gov.tr</a> üzerinden adıyla aratabilirsiniz.</p>}
+          {m.moduller.length > 0 && (
+            <p class="soluk">İlgili modüller: {m.moduller.map((x, i) => <>{i > 0 && ', '}<a href={modulUrl(x)}>{x.data.no}. {x.data.baslik}</a></>)}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+    <h2>Seçim takvimi</h2>
+    <p>
+      Seçim yasakları ve propaganda süreleri her seçimde Yüksek Seçim Kurulu kararıyla yeniden ilan
+      edilir. Güncel takvim için <a href="https://www.ysk.gov.tr/" rel="noopener">ysk.gov.tr</a>'deki
+      kararları kontrol edin.
+    </p>
+  </div>
+</Taban>
+
+<style>
+  .kaynaklar { padding-top: 32px; }
+  .giris { color: var(--soluk); }
+  .liste { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .liste li { padding: 14px 16px; border-radius: var(--r); }
+  .liste p { margin: 0; }
+  .ad { font-weight: 600; }
+  .soluk { color: var(--soluk); font-size: 15px; margin-top: 4px !important; }
+</style>

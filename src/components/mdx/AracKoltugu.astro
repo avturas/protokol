@@ -1,0 +1,6 @@
+---
+// MDX'te <AracKoltugu ... /> yazıldığında bu sarmalayıcı devreye girer ve adayı
+// yalnızca ekrana girdiğinde yükler (client:visible).
+import Ada from '../ada/AracKoltugu';
+---
+<Ada {...Astro.props} client:visible />

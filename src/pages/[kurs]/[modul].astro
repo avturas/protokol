@@ -1,0 +1,96 @@
+---
+import { render } from 'astro:content';
+import Taban from '../../layouts/Taban.astro';
+import GenelIlerleme from '../../components/GenelIlerleme.astro';
+import Dayanak from '../../components/Dayanak.astro';
+import MiniSinav from '../../components/ada/MiniSinav';
+import { mdxBilesenleri } from '../../components/mdx';
+import { kurslariGetir, modulleriGetir, modulAdi, modulUrl, SEVIYE_ADI, type Modul } from '../../lib/kurslar';
+
+export async function getStaticPaths() {
+  const kurslar = await kurslariGetir();
+  const yollar = [];
+  for (const kurs of kurslar) {
+    const moduller = await modulleriGetir(kurs.id);
+    for (const [i, modul] of moduller.entries()) {
+      yollar.push({
+        params: { kurs: kurs.id, modul: modulAdi(modul) },
+        props: { kurs, modul, moduller, onceki: moduller[i - 1], sonraki: moduller[i + 1] },
+      });
+    }
+  }
+  return yollar;
+}
+
+const { kurs, modul, moduller, onceki, sonraki } = Astro.props as {
+  kurs: Awaited<ReturnType<typeof kurslariGetir>>[number];
+  modul: Modul;
+  moduller: Modul[];
+  onceki?: Modul;
+  sonraki?: Modul;
+};
+const { Content } = await render(modul);
+const d = modul.data;
+---
+<Taban baslik={`${d.no}. ${d.baslik} · ${kurs.data.baslik}`} aciklama={d.ozet}>
+  <div class="metin-wrap modul">
+    <nav class="kirinti" aria-label="Konum">
+      <a href="/">Ana sayfa</a> <span aria-hidden="true">/</span> <a href={`/${kurs.id}/`}>{kurs.data.baslik}</a>
+    </nav>
+
+    <GenelIlerleme kurs={kurs.id} anahtarlar={moduller.filter((m) => !m.data.taslak).map((m) => m.id)} mevcut={d.taslak ? '' : modul.id} />
+
+    <header class="modul-bas">
+      <p class="ust-bilgi">
+        <span class="rozet">Modül {d.no}</span>
+        <span class="rozet" data-seviye={d.seviye}>{SEVIYE_ADI[d.seviye]}</span>
+        <span class="rozet">{d.sure} dk</span>
+      </p>
+      <h1>{d.baslik}</h1>
+      <p class="ozet-metin">{d.ozet}</p>
+    </header>
+
+    {d.taslak ? (
+      <div class="kart taslak">
+        <p><strong>Bu modül hazırlanıyor.</strong> Bu sırada diğer modüllere geçebilirsiniz.</p>
+      </div>
+    ) : (
+      <>
+        <article class="icerik">
+          <Content components={mdxBilesenleri} />
+        </article>
+        <MiniSinav
+          client:visible
+          anahtar={modul.id}
+          sorular={d.quiz}
+          sonraki={sonraki ? { url: modulUrl(sonraki), baslik: sonraki.data.baslik } : { url: `/${kurs.id}/sinav/`, baslik: 'Final sınavı' }}
+        />
+        <Dayanak anahtarlar={d.dayanak} not={d.dayanakNotu} />
+      </>
+    )}
+
+    <nav class="modul-gezinti" aria-label="Modüller arası geçiş">
+      {onceki ? <a class="btn btn-ikincil" href={modulUrl(onceki)}>← {onceki.data.no}. {onceki.data.baslik}</a> : <span />}
+      {sonraki
+        ? <a class="btn btn-ana" href={modulUrl(sonraki)}>Sonraki modül: {sonraki.data.no}. {sonraki.data.baslik} →</a>
+        : <a class="btn btn-ana" href={`/${kurs.id}/sinav/`}>Final sınavına geç →</a>}
+    </nav>
+  </div>
+</Taban>
+
+<style>
+  .modul { padding-top: 20px; }
+  .kirinti { font-size: 14px; color: var(--soluk); margin-bottom: 14px; }
+  .kirinti a { color: var(--soluk); display: inline-block; padding: 10px 0; }
+  .modul-bas { margin: 24px 0 8px; }
+  .ust-bilgi { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .rozet[data-seviye='temel'] { border-color: #10b981; }
+  .rozet[data-seviye='orta'] { border-color: #f59e0b; }
+  .rozet[data-seviye='ileri'] { border-color: #6366f1; }
+  h1 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 10px; }
+  .ozet-metin { font-size: 18px; color: var(--soluk); margin: 0; }
+  .taslak { padding: 20px; margin: 24px 0; }
+  .modul-gezinti { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .modul-gezinti .btn { white-space: normal; text-align: center; }
+  @media (max-width: 560px) { .modul-gezinti .btn { width: 100%; } }
+</style>
