@@ -1,6 +1,7 @@
 ---
 import Taban from '../layouts/Taban.astro';
 import ProtokolMasasi from '../components/sahne/ProtokolMasasi.astro';
+import SinavCagrisi from '../components/SinavCagrisi.astro';
 import ModulListesi from '../components/ModulListesi.astro';
 import { kurslariGetir, modulleriGetir, modulUrl } from '../lib/kurslar';
 
@@ -20,7 +21,7 @@ const toplamDk = moduller.reduce((t, m) => t + m.data.sure, 0);
         <p class="giris">{ana.data.aciklama}</p>
         <div class="satir dugmeler">
           <a class="btn btn-ana" href={modulUrl(ilk)}>Baştan başla</a>
-          <a class="btn btn-ikincil" href={`/${ana.id}/sinav/`}>Biliyorum, sınava geç</a>
+          <a class="btn btn-ikincil" href="#moduller">Modülleri gör</a>
         </div>
         <p class="not">{moduller.length} modül · yaklaşık {Math.round(toplamDk / 5) * 5} dakika · üyelik yok, ilerlemeniz bu tarayıcıda kalır</p>
       </div>
@@ -35,14 +36,8 @@ const toplamDk = moduller.reduce((t, m) => t + m.data.sure, 0);
     <ModulListesi moduller={moduller} />
   </section>
 
-  <section class="wrap sinav-cagri">
-    <div class="kart cagri">
-      <div>
-        <h2>Final sınavı ve Katılım Belgesi</h2>
-        <p>Tüm seviyelerden rastgele 20 soru. 16 doğru ile geçer, adınıza bir Katılım Belgesi (PDF) indirirsiniz. Modülleri bitirmeden de girebilirsiniz.</p>
-      </div>
-      <a class="btn btn-ana" href={`/${ana.id}/sinav/`}>Sınava git</a>
-    </div>
+  <section class="wrap">
+    <SinavCagrisi kurs={ana.id} modulIdleri={moduller.filter((m) => !m.data.taslak).map((m) => m.id)} />
   </section>
 
   {digerleri.length > 0 && (
@@ -67,8 +62,4 @@ const toplamDk = moduller.reduce((t, m) => t + m.data.sure, 0);
     .kahraman-ic { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .gorsel { order: -1; }
   }
-  .sinav-cagri { margin-top: 24px; }
-  .cagri { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; }
-  .cagri h2 { margin: 0 0 6px; font-size: 22px; }
-  .cagri p { margin: 0; color: var(--soluk); max-width: 620px; }
 </style>

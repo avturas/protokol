@@ -1,0 +1,27 @@
+---
+/**
+ * Final sınavı kapısı: kurstaki bütün modüller tamamlanana kadar "kapali" yuvasını,
+ * tamamlanınca "acik" yuvasını gösterir. JavaScript yoksa kapalı kalır.
+ * "kapali" içinde `data-tamamlanan` taşıyan öğeye tamamlanan modül sayısı yazılır.
+ */
+interface Props { modulIdleri: string[] }
+const { modulIdleri } = Astro.props;
+---
+<div class="sinav-kapisi" data-moduller={modulIdleri.join(',')}>
+  <div data-acik hidden><slot name="acik" /></div>
+  <div data-kapali><slot name="kapali" /></div>
+</div>
+
+<script>
+  import { ilerlemeyiIzle, kalanModuller } from '../lib/depo';
+  ilerlemeyiIzle(() => {
+    document.querySelectorAll<HTMLElement>('.sinav-kapisi').forEach((el) => {
+      const idler = (el.dataset.moduller ?? '').split(',').filter(Boolean);
+      const kalan = kalanModuller(idler).length;
+      const acik = idler.length > 0 && kalan === 0;
+      el.querySelector<HTMLElement>('[data-acik]')!.hidden = !acik;
+      el.querySelector<HTMLElement>('[data-kapali]')!.hidden = acik;
+      el.querySelectorAll('[data-tamamlanan]').forEach((s) => { s.textContent = String(idler.length - kalan); });
+    });
+  });
+</script>

@@ -1,5 +1,6 @@
 ---
 import Taban from '../../layouts/Taban.astro';
+import SinavCagrisi from '../../components/SinavCagrisi.astro';
 import ModulListesi from '../../components/ModulListesi.astro';
 import { kurslariGetir, modulleriGetir, modulUrl } from '../../lib/kurslar';
 
@@ -17,9 +18,9 @@ const moduller = await modulleriGetir(kurs.id);
     <p class="giris">{kurs.data.aciklama}</p>
     <div class="satir">
       {moduller[0] && <a class="btn btn-ana" href={modulUrl(moduller[0])}>Baştan başla</a>}
-      <a class="btn btn-ikincil" href={`/${kurs.id}/sinav/`}>Sınava geç</a>
     </div>
     <ModulListesi moduller={moduller} />
+    <SinavCagrisi kurs={kurs.id} modulIdleri={moduller.filter((m) => !m.data.taslak).map((m) => m.id)} />
   </div>
 </Taban>
 

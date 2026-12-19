@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Taban from '../../layouts/Taban.astro';
 import GenelIlerleme from '../../components/GenelIlerleme.astro';
+import SinavKapisi from '../../components/SinavKapisi.astro';
 import Dayanak from '../../components/Dayanak.astro';
 import MiniSinav from '../../components/ada/MiniSinav';
 import { mdxBilesenleri } from '../../components/mdx';
@@ -31,6 +32,7 @@ const { kurs, modul, moduller, onceki, sonraki } = Astro.props as {
 };
 const { Content } = await render(modul);
 const d = modul.data;
+const modulIdleri = moduller.filter((m) => !m.data.taslak).map((m) => m.id);
 ---
 <Taban baslik={`${d.no}. ${d.baslik} · ${kurs.data.baslik}`} aciklama={d.ozet}>
   <div class="metin-wrap modul">
@@ -38,7 +40,7 @@ const d = modul.data;
       <a href="/">Ana sayfa</a> <span aria-hidden="true">/</span> <a href={`/${kurs.id}/`}>{kurs.data.baslik}</a>
     </nav>
 
-    <GenelIlerleme kurs={kurs.id} anahtarlar={moduller.filter((m) => !m.data.taslak).map((m) => m.id)} mevcut={d.taslak ? '' : modul.id} />
+    <GenelIlerleme kurs={kurs.id} anahtarlar={modulIdleri} mevcut={d.taslak ? '' : modul.id} />
 
     <header class="modul-bas">
       <p class="ust-bilgi">
@@ -63,7 +65,8 @@ const d = modul.data;
           client:visible
           anahtar={modul.id}
           sorular={d.quiz}
-          sonraki={sonraki ? { url: modulUrl(sonraki), baslik: sonraki.data.baslik } : { url: `/${kurs.id}/sinav/`, baslik: 'Final sınavı' }}
+          sonraki={sonraki ? { url: modulUrl(sonraki), baslik: sonraki.data.baslik } : undefined}
+          final={{ url: `/${kurs.id}/sinav/`, kursUrl: `/${kurs.id}/`, modulIdleri }}
         />
         <Dayanak anahtarlar={d.dayanak} not={d.dayanakNotu} />
       </>
@@ -73,7 +76,12 @@ const d = modul.data;
       {onceki ? <a class="btn btn-ikincil" href={modulUrl(onceki)}>← {onceki.data.no}. {onceki.data.baslik}</a> : <span />}
       {sonraki
         ? <a class="btn btn-ana" href={modulUrl(sonraki)}>Sonraki modül: {sonraki.data.no}. {sonraki.data.baslik} →</a>
-        : <a class="btn btn-ana" href={`/${kurs.id}/sinav/`}>Final sınavına geç →</a>}
+        : (
+          <SinavKapisi modulIdleri={modulIdleri}>
+            <a slot="acik" class="btn btn-ana" href={`/${kurs.id}/sinav/`}>Final sınavına gir →</a>
+            <a slot="kapali" class="btn btn-ikincil" href={`/${kurs.id}/`}>Kalan modülleri gör →</a>
+          </SinavKapisi>
+        )}
     </nav>
   </div>
 </Taban>

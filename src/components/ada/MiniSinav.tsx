@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MODUL_GECME_ORANI, gerekenDogru, puanla, type Soru } from '../../lib/puanlama';
-import { modulKaydi, quizKaydet, type ModulKaydi } from '../../lib/depo';
+import { kalanModuller, modulKaydi, quizKaydet, type ModulKaydi } from '../../lib/depo';
 import { sabitSikKaristir } from '../../lib/sinav';
 import './adalar.css';
 
@@ -9,10 +9,12 @@ export interface MiniSinavProps {
   anahtar: string;
   sorular: Soru[];
   sonraki?: { url: string; baslik: string };
+  /** Final sınavı bağlantısı; yalnızca `modulIdleri`nin hepsi tamamlanınca gösterilir. */
+  final: { url: string; kursUrl: string; modulIdleri: string[] };
 }
 
 /** Modül sonu mini sınavı: anında geri bildirim, en iyi puan saklanır. */
-export default function MiniSinav({ anahtar, sorular: hamSorular, sonraki }: MiniSinavProps) {
+export default function MiniSinav({ anahtar, sorular: hamSorular, sonraki, final }: MiniSinavProps) {
   const sorular = useMemo(() => hamSorular.map(sabitSikKaristir), [hamSorular]);
   const [cevap, setCevap] = useState<(number | null)[]>(() => sorular.map(() => null));
   const [kayit, setKayit] = useState<ModulKaydi | null>(null);
@@ -33,6 +35,9 @@ export default function MiniSinav({ anahtar, sorular: hamSorular, sonraki }: Min
       requestAnimationFrame(() => sonucRef.current?.focus());
     }
   }, [bitti, anahtar, sonuc.dogru, sonuc.toplam, sonuc.gecti]);
+
+  // `kayit` sonuç yazıldıktan sonra değişir; o yüzden son modülün sonucu da burada görünür.
+  const kalan = useMemo(() => (kayit ? kalanModuller(final.modulIdleri).length : final.modulIdleri.length), [kayit, final]);
 
   function yeniden() {
     kaydedildi.current = false;
@@ -104,7 +109,15 @@ export default function MiniSinav({ anahtar, sorular: hamSorular, sonraki }: Min
             {kayit?.enIyi != null && `En iyi puanınız: ${kayit.enIyi}/${kayit.soruSayisi}.`}
           </div>
           <div className="satir">
-            {sonraki && (
+            {kalan === 0 && (
+              <a className="btn btn-ana" href={final.url}>Bütün modüller bitti: final sınavına gir →</a>
+            )}
+            {kalan > 0 && !sonraki && (
+              <a className="btn btn-ikincil" href={final.kursUrl}>
+                {sonuc.gecti ? `Sınav için ${kalan} modül kaldı, listeyi gör →` : 'Modül listesine dön →'}
+              </a>
+            )}
+            {sonraki && kalan > 0 && (
               <a className={`btn ${sonuc.gecti ? 'btn-ana' : 'btn-ikincil'}`} href={sonraki.url}>
                 Sonraki modül: {sonraki.baslik} →
               </a>

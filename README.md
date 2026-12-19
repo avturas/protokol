@@ -111,7 +111,8 @@ bileşenin alanları `src/components/ada/<Ad>.tsx` dosyasının başında açık
 Henüz yazılmamış bir modülü listede göstermek için frontmatter'a `taslak: true` ekleyin.
 
 Modüldeki 4 quiz sorusu otomatik olarak final sınavı havuzuna da girer; sınav her denemede
-havuzdan seviyeleri dengeli 20 soru seçer (geçme notu 16/20). Şıkların ekrandaki sırası
+havuzdan seviyeleri dengeli 20 soru seçer (geçme notu 16/20). Sınav, kurstaki bütün modüller
+tamamlanmadan açılmaz; yeni modül eklerseniz sınava girmek için o modül de gerekir. Şıkların ekrandaki sırası
 karıştırılır, o yüzden `dogru` değerini dosyadaki sıraya göre yazın.
 
 Bir alanı yanlış yazarsanız (`seviye: orta-ust`, 3 soruluk quiz, `dogru: 4` gibi)

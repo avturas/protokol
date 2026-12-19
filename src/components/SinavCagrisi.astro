@@ -1,0 +1,23 @@
+---
+/** Modül listesinin altındaki final sınavı kartı. Sınav düğmesi ancak bütün modüller bitince görünür. */
+import SinavKapisi from './SinavKapisi.astro';
+interface Props { kurs: string; modulIdleri: string[] }
+const { kurs, modulIdleri } = Astro.props;
+---
+<div class="kart cagri">
+  <div>
+    <h2>Final sınavı ve Katılım Belgesi</h2>
+    <p>Tüm seviyelerden rastgele 20 soru. 16 doğru ile geçer, adınıza bir Katılım Belgesi (PDF) indirirsiniz. Sınav, bütün modülleri tamamladığınızda açılır.</p>
+  </div>
+  <SinavKapisi modulIdleri={modulIdleri}>
+    <a slot="acik" class="btn btn-ana" href={`/${kurs}/sinav/`}>Sınava gir</a>
+    <p slot="kapali" class="kilit"><span aria-hidden="true">🔒</span> <strong><span data-tamamlanan>0</span> / {modulIdleri.length}</strong> modül tamamlandı</p>
+  </SinavKapisi>
+</div>
+
+<style>
+  .cagri { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; margin-top: 24px; }
+  h2 { margin: 0 0 6px; font-size: 22px; }
+  p { margin: 0; color: var(--soluk); max-width: 620px; }
+  .kilit strong { color: var(--baslik); }
+</style>
