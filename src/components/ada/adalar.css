@@ -259,3 +259,6 @@
 @media (max-width: 560px) {
   .belge-kagit { padding: 24px 18px; outline-offset: -7px; }
 }
+.final h3 { margin: 20px 0 6px; font-size: 17px; }
+.final-kalan { list-style: none; margin: 0; padding: 0; }
+.final-kalan a { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--cizgi); }

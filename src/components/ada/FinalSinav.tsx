@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SINAV_GECME_ORANI, gerekenDogru, puanla } from '../../lib/puanlama';
 import { sinavSec, type HavuzSorusu } from '../../lib/sinav';
-import { oku, sinavKaydet, tamamlananSayisi, type SinavKaydi } from '../../lib/depo';
+import { ilerlemeyiIzle, kalanModuller, kaliciMi, oku, sinavKaydet, type SinavKaydi } from '../../lib/depo';
 import { AD_EN_COK, adGecerliMi, belgeBilgisi, belgePdf, pdfIndir, type BelgeBilgisi } from '../../lib/belge';
 import './adalar.css';
 
@@ -10,27 +10,33 @@ export interface FinalSinavProps {
   belgeBaslik: string;
   havuz: HavuzSorusu[];
   adet: number;
-  /** Kurstaki (taslak olmayan) modül sayısı */
-  modulSayisi: number;
+  /** Kurstaki (taslak olmayan) modüller; hepsi tamamlanmadan sınav başlatılamaz */
+  moduller: { id: string; no: number; baslik: string; url: string }[];
 }
 
 type Asama = 'giris' | 'sinav' | 'sonuc';
 
-export default function FinalSinav({ kurs, belgeBaslik, havuz, adet, modulSayisi }: FinalSinavProps) {
+export default function FinalSinav({ kurs, belgeBaslik, havuz, adet, moduller }: FinalSinavProps) {
   const [asama, setAsama] = useState<Asama>('giris');
   const [sorular, setSorular] = useState<HavuzSorusu[]>([]);
   const [cevap, setCevap] = useState<(number | null)[]>([]);
   const [sira, setSira] = useState(0);
   const [kayit, setKayit] = useState<SinavKaydi | null>(null);
-  const [tamamlanan, setTamamlanan] = useState(0);
+  /** Tamamlanmamış modül kimlikleri; null: henüz okunmadı (sunucu çıktısı) */
+  const [kalan, setKalan] = useState<string[] | null>(null);
+  const modulSayisi = moduller.length;
   const odak = useRef<HTMLElement>(null);
   const toplam = Math.min(adet, havuz.length);
   const gereken = gerekenDogru(toplam, SINAV_GECME_ORANI);
 
-  useEffect(() => {
-    setKayit(oku().sinavlar[kurs] ?? null);
-    setTamamlanan(tamamlananSayisi(kurs));
-  }, [kurs, asama]);
+  useEffect(
+    () =>
+      ilerlemeyiIzle(() => {
+        setKayit(oku().sinavlar[kurs] ?? null);
+        setKalan(kalanModuller(moduller.map((m) => m.id)));
+      }),
+    [kurs, moduller],
+  );
 
   const ilk = useRef(true);
   useEffect(() => {
@@ -43,6 +49,7 @@ export default function FinalSinav({ kurs, belgeBaslik, havuz, adet, modulSayisi
   }, [asama, sira]);
 
   function basla() {
+    if (kalanModuller(moduller.map((m) => m.id)).length > 0) return;
     const s = sinavSec(havuz, adet);
     setSorular(s);
     setCevap(s.map(() => null));
@@ -56,6 +63,43 @@ export default function FinalSinav({ kurs, belgeBaslik, havuz, adet, modulSayisi
     setAsama('sonuc');
   }
 
+  if (asama === 'giris' && kalan === null) {
+    return (
+      <section className="ada final">
+        <p className="soluk">İlerlemeniz kontrol ediliyor…</p>
+        <noscript>Sınav için tarayıcınızda JavaScript açık olmalıdır.</noscript>
+      </section>
+    );
+  }
+
+  if (asama === 'giris' && kalan && kalan.length > 0) {
+    const tamam = modulSayisi - kalan.length;
+    return (
+      <section className="ada final" aria-labelledby="final-baslik">
+        <h2 id="final-baslik"><span aria-hidden="true">🔒</span> Sınav henüz açık değil</h2>
+        <p>
+          Final sınavı, {modulSayisi} modülün tamamını bitirdiğinizde açılır. Bir modül, sonundaki mini sınavda en az 3 doğru yaptığınızda tamamlanır.
+        </p>
+        <p className="sayac">{tamam} / {modulSayisi} modül tamamlandı</p>
+        <div className="cubuk" role="progressbar" aria-label="Tamamlanan modüller" aria-valuemin={0} aria-valuemax={modulSayisi} aria-valuenow={tamam}>
+          <span style={{ width: `${(tamam / modulSayisi) * 100}%` }} />
+        </div>
+        {!kaliciMi() && (
+          <div className="geri-bildirim" data-tur="kismen">
+            <strong>Tarayıcınız ilerlemeyi saklamıyor.</strong>
+            Bu yüzden tamamladığınız modüller hatırlanamaz ve sınav açılamaz. Site verilerine (localStorage) izin verin ya da başka bir tarayıcı kullanın.
+          </div>
+        )}
+        <h3>Kalan modüller</h3>
+        <ul className="final-kalan">
+          {moduller.filter((m) => kalan.includes(m.id)).map((m) => (
+            <li key={m.id}><a href={m.url}>{m.no}. {m.baslik}</a></li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
   if (asama === 'giris') {
     return (
       <section className="ada final" aria-labelledby="final-baslik">
@@ -66,12 +110,6 @@ export default function FinalSinav({ kurs, belgeBaslik, havuz, adet, modulSayisi
           <li>Sorular tek tek gelir; ilerleyip geri dönebilirsiniz. Sonuç sınavın sonunda gösterilir.</li>
           <li>Geçerseniz adınızı yazıp <strong>Katılım Belgesi</strong>'ni (PDF) indirebilirsiniz.</li>
         </ul>
-        {tamamlanan < modulSayisi && (
-          <div className="geri-bildirim" data-tur="kismen">
-            <strong>Modülleri bitirmeden de girebilirsiniz.</strong>
-            Şu ana kadar {modulSayisi} modülden {tamamlanan} tanesini tamamladınız. Sınava şimdi girebilir ya da önce modüllere göz atabilirsiniz.
-          </div>
-        )}
         {kayit?.enIyi != null && (
           <p className="soluk">Önceki en iyi puanınız: {kayit.enIyi}/{kayit.soruSayisi}{kayit.gecti ? ' · geçtiniz' : ''}.</p>
         )}
@@ -149,7 +187,7 @@ export default function FinalSinav({ kurs, belgeBaslik, havuz, adet, modulSayisi
         <BelgeAlani
           puan={r.dogru}
           soruSayisi={r.toplam}
-          tamamlanan={tamamlanan}
+          tamamlanan={modulSayisi - (kalan?.length ?? 0)}
           modulSayisi={modulSayisi}
           baslik={belgeBaslik}
         />

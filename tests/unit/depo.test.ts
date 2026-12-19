@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  DEPO_ANAHTARI, arkaBul, baslandiIsaretle, durum, modulKaydi, oku, quizKaydet,
+  DEPO_ANAHTARI, arkaBul, baslandiIsaretle, durum, kalanModuller, modulKaydi, oku, quizKaydet,
   sinavKaydet, sifirla, tamamlananSayisi, yaz, type DepoArka,
 } from '../../src/lib/depo';
 
@@ -21,6 +21,14 @@ describe('depo', () => {
   it('boş depo', () => {
     expect(oku(a)).toEqual({ moduller: {}, sinavlar: {} });
     expect(durum(modulKaydi('protokol/x', a))).toBe('baslanmadi');
+  });
+
+  it('kalan modüller: yalnızca listedeki tamamlanmamışlar', () => {
+    quizKaydet('protokol/a', 4, 4, true, a);
+    quizKaydet('protokol/b', 2, 4, false, a);
+    quizKaydet('protokol/eski', 4, 4, true, a);
+    expect(kalanModuller(['protokol/a', 'protokol/b', 'protokol/c'], a)).toEqual(['protokol/b', 'protokol/c']);
+    expect(kalanModuller(['protokol/a'], a)).toEqual([]);
   });
 
   it('başlandı işareti "devam ediyor" yapar', () => {

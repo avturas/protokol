@@ -45,6 +45,11 @@ function bellekArka(): DepoArka {
 
 let yedek: DepoArka | null = null;
 
+/** İlerleme sayfalar arasında korunuyor mu (localStorage kullanılabiliyor mu)? */
+export function kaliciMi(): boolean {
+  return arkaBul() !== yedek;
+}
+
 /** Kullanılabilir localStorage'ı ya da bellek yedeğini döndürür. */
 export function arkaBul(): DepoArka {
   try {
@@ -186,6 +191,12 @@ export function tamamlananSayisi(kurs: string, arka?: DepoArka): number {
   ).length;
 }
 
+/** Verilen modüllerden henüz tamamlanmamış olanlar. Final sınavı bu liste boşsa açılır. */
+export function kalanModuller(idler: string[], arka?: DepoArka): string[] {
+  const { moduller } = oku(arka);
+  return idler.filter((id) => !moduller[id]?.tamamlandi);
+}
+
 export function sifirla(arka: DepoArka = arkaBul()): void {
   try {
     arka.removeItem(DEPO_ANAHTARI);
@@ -197,6 +208,14 @@ export function sifirla(arka: DepoArka = arkaBul()): void {
 
 /** Aynı sayfadaki adaların birbirinden haberdar olması için. */
 export const DEGISIM_OLAYI = 'avturas-ilerleme';
+
+/** `f`yi hemen ve ilerleme her değiştiğinde (bu sayfa, başka sekme, geri tuşu) çağırır. */
+export function ilerlemeyiIzle(f: () => void): () => void {
+  const olaylar = [DEGISIM_OLAYI, 'storage', 'pageshow'];
+  f();
+  olaylar.forEach((o) => window.addEventListener(o, f));
+  return () => olaylar.forEach((o) => window.removeEventListener(o, f));
+}
 
 function bildir() {
   try {

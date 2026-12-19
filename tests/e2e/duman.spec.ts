@@ -42,12 +42,37 @@ test('ana sayfadan modüle, quize ve ilerlemeye', async ({ page }) => {
   await expect(kart.locator('.durum')).toHaveText('Tamamlandı');
   await expect(kart.locator('.puan')).toHaveText('En iyi: 4/4');
 
+  // Modüller bitmeden sınav kapalı: düğme yok, doğrudan adres de açmıyor
+  const sinavDugmesi = page.getByRole('link', { name: 'Sınava gir' });
+  await expect(sinavDugmesi).toBeHidden();
+  await expect(page.locator('.cagri')).toContainText('1 / 18 modül tamamlandı');
+  const idler = await page.locator('.modul-karti').evaluateAll((k) => k.map((e) => (e as HTMLElement).dataset.anahtar!));
+  expect(idler).toHaveLength(18);
+  await page.goto('/protokol/sinav/');
+  await expect(page.locator('.final h2')).toContainText('Sınav henüz açık değil');
+  await expect(page.locator('.final-kalan li')).toHaveCount(17);
+  await expect(page.getByRole('button', { name: 'Sınavı başlat' })).toHaveCount(0);
+
+  // 17 modül tamam: hâlâ kapalı. Sonuncusu bitince açılır.
+  await page.evaluate((l) => {
+    const v = JSON.parse(localStorage.getItem('avturas-egitim:v1')!);
+    for (const id of l) v.moduller[id] = { basladi: true, enIyi: 4, soruSayisi: 4, tamamlandi: true };
+    localStorage.setItem('avturas-egitim:v1', JSON.stringify(v));
+  }, idler.slice(0, -1));
+  await page.goto(`/${idler.at(-1)}/`);
+  await expect(page.locator('.modul-gezinti').getByRole('link', { name: /Final sınavına gir/ })).toBeHidden();
+  const sonSinav = page.locator('.mini-sinav');
+  await hazir(sonSinav);
+  await miniSinaviCoz(sonSinav);
+  await expect(page.locator('.modul-gezinti').getByRole('link', { name: /Final sınavına gir/ })).toBeVisible();
+  await expect(sonSinav.getByRole('link', { name: /final sınavına gir/ })).toBeVisible();
+  await page.goto('/');
+  await expect(sinavDugmesi).toBeVisible();
+
   // Final sınavı: tam 16 doğru, 4 yanlış → sınırda geçer
-  await expect(page.getByRole('link', { name: 'Biliyorum, sınava geç' })).toHaveAttribute('href', '/protokol/sinav/');
   await page.goto('/protokol/sinav/', { waitUntil: 'networkidle' });
   const final = page.locator('.final');
   await hazir(final);
-  await expect(final).toContainText('Modülleri bitirmeden de girebilirsiniz');
   await final.getByRole('button', { name: 'Sınavı başlat' }).click();
   for (let i = 0; i < 20; i++) {
     await expect(final.locator('.sayac')).toContainText(`Soru ${i + 1} / 20`);
@@ -65,7 +90,7 @@ test('ana sayfadan modüle, quize ve ilerlemeye', async ({ page }) => {
   const belge = final.locator('.belge-kagit');
   await expect(belge.locator('.belge-ad')).toHaveText('AYŞE ILGAZ');
   await expect(belge).toContainText('16/20');
-  await expect(belge).toContainText('1/18');
+  await expect(belge).toContainText('18/18');
   await expect(belge).toContainText(/AVT-[2-9A-HJ-NP-Z]{6}/);
   await expect(belge).toContainText('resmî bir yeterlilik belgesi değildir');
   expect((await page.content()).toLocaleLowerCase('tr-TR')).not.toContain('sertifika');
@@ -112,6 +137,8 @@ test('localStorage kapalıyken site çalışır', async ({ page }) => {
   await hazir(sinav);
   await miniSinaviCoz(sinav);
   await expect(sinav.locator('.sinav-sonuc')).toContainText('4/4');
+  await page.goto('/protokol/sinav/');
+  await expect(page.locator('.final')).toContainText('Tarayıcınız ilerlemeyi saklamıyor');
   expect(hatalar).toEqual([]);
 });
 

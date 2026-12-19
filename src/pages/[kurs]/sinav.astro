@@ -1,7 +1,7 @@
 ---
 import Taban from '../../layouts/Taban.astro';
 import FinalSinav from '../../components/ada/FinalSinav';
-import { kurslariGetir, modulleriGetir, soruHavuzu } from '../../lib/kurslar';
+import { kurslariGetir, modulleriGetir, modulUrl, soruHavuzu } from '../../lib/kurslar';
 
 export async function getStaticPaths() {
   const kurslar = await kurslariGetir();
@@ -18,7 +18,7 @@ const havuz = soruHavuzu(moduller);
     </nav>
     <h1>Final sınavı</h1>
     <p class="giris">
-      {havuz.length} soruluk havuzdan, bütün seviyelerden dengeli olarak {Math.min(kurs.data.sinavSoruSayisi, havuz.length)} soru gelir.
+      Sınav, bütün modülleri tamamladığınızda açılır. {havuz.length} soruluk havuzdan, bütün seviyelerden dengeli olarak {Math.min(kurs.data.sinavSoruSayisi, havuz.length)} soru gelir.
       Geçenler adlarına bir Katılım Belgesi (PDF) indirebilir.
     </p>
     <FinalSinav
@@ -27,7 +27,7 @@ const havuz = soruHavuzu(moduller);
       belgeBaslik={kurs.data.belgeBaslik}
       havuz={havuz}
       adet={kurs.data.sinavSoruSayisi}
-      modulSayisi={moduller.length}
+      moduller={moduller.map((m) => ({ id: m.id, no: m.data.no, baslik: m.data.baslik, url: modulUrl(m) }))}
     />
     <p class="not">
       Katılım Belgesi, çevrimiçi eğitimin tamamlandığını gösterir; resmî bir yeterlilik belgesi değildir.
